@@ -1,3 +1,9 @@
+export type LearningResource = {
+  title: string;
+  url: string;
+  kind: "Course" | "Documentation" | "Article";
+};
+
 export type Node = {
   id: string;
   label: string;
@@ -6,6 +12,7 @@ export type Node = {
   r: number;
   glowR: number;
   labelDy: number;
+  resources?: LearningResource[];
 };
 
 export type Link = [string, string];
