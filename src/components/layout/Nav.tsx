@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Music from "@/components/effects/Music";
 
 // config array for the nav links, each with an href and label
 const links = [
@@ -40,20 +41,21 @@ export default function Nav() {
         </span>
       </a>
 
-      <div className="hidden md:flex gap-8">
-        {links.map((link) => (
-          <a
-            key={link.href}
-            href={link.href} // the href is the section id, e.g., #about, #projects, etc.(Automatically scrolls to the section that matches its ID when clicked *_*)
-            className={`font-mono text-[0.80rem] tracking-wide transition-colors ${
-              // transition-colors : makes the color change smooth when the active section changes
-              // tracking-wide : increases the spacing between letters for better readability
-              active === link.href.slice(1) ? "text-fire-light" : "text-dim" // slice(1) removes the # from the href to match the section id
-            } hover:text-cream`}
-          >
-            {link.label}
-          </a>
-        ))}
+      <div className="flex items-center gap-3 sm:gap-6">
+        <div className="hidden gap-8 md:flex">
+          {links.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className={`font-mono text-[0.80rem] tracking-wide transition-colors ${
+                active === link.href.slice(1) ? "text-fire-light" : "text-dim"
+              } hover:text-cream`}
+            >
+              {link.label}
+            </a>
+          ))}
+        </div>
+        <Music />
       </div>
     </nav>
   );
