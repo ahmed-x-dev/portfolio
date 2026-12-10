@@ -119,3 +119,21 @@ body {
   color: var(--color-cream);
   font-family: var(--font-sans);
 }
+
+@media (pointer: fine) {
+  body,
+  a,
+  button,
+  [role="button"],
+  select,
+  summary {
+    cursor: url("/cursor.svg") 16 16, auto;
+  }
+
+  input[type="search"],
+  input[type="text"],
+  textarea,
+  [contenteditable="true"] {
+    cursor: text;
+  }
+}

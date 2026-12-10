@@ -1,154 +1,259 @@
 "use client";
 
-import { useState } from "react";
-import { nodes, links } from "@/data/skills";
+import { useEffect, useRef, useState } from "react";
+import { nodes } from "@/data/skills";
+
+const categories = ["All", ...new Set(nodes.map((skill) => skill.category))];
+
+const planetStyles = {
+  Frontend: {
+    accent: "#c5a0ff",
+    glow: "rgba(151, 105, 226, 0.3)",
+    surface:
+      "radial-gradient(circle at 32% 26%, #f1dcff 0%, #bf91f1 21%, #7951b4 56%, #34234f 100%)",
+  },
+  Backend: {
+    accent: "#6fe7d2",
+    glow: "rgba(59, 190, 166, 0.3)",
+    surface:
+      "radial-gradient(circle at 32% 26%, #dbfff8 0%, #7ee8d5 21%, #278d84 56%, #143840 100%)",
+  },
+  Tools: {
+    accent: "#ffc15e",
+    glow: "rgba(255, 151, 74, 0.3)",
+    surface:
+      "radial-gradient(circle at 32% 26%, #fff0c8 0%, #ffc15e 21%, #d76d38 56%, #522f3c 100%)",
+  },
+};
 
 export default function Skills() {
-  const nodeMap = Object.fromEntries(nodes.map((n) => [n.id, n]));
+  const [query, setQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const selectedNode = selectedId
-    ? nodeMap[selectedId]
-    : null;
-  const selectedResources = selectedNode?.resources ?? [];
+  const detailViewRef = useRef<HTMLDivElement>(null);
 
-  const selectNode = (id: string) => {
-    setSelectedId((current) => (current === id ? null : id));
-  };
+  useEffect(() => {
+    if (selectedId) {
+      detailViewRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [selectedId]);
+
+  const filteredSkills = nodes.filter((skill) => {
+    const matchesCategory =
+      activeCategory === "All" || skill.category === activeCategory;
+    const matchesQuery = skill.label
+      .toLowerCase()
+      .includes(query.trim().toLowerCase());
+
+    return matchesCategory && matchesQuery;
+  });
+  const selectedSkill = nodes.find((skill) => skill.id === selectedId);
+  const selectedResources = selectedSkill?.resources ?? [];
 
   return (
-    <section id="skills" className="px-[7vw] py-27.5 relative">
-      <div className="font-mono text-nomai text-[0.8rem] tracking-[0.08em] mb-2.5">
-        {"// MAPPED SO FAR"}
+    <section id="skills" className="relative px-[7vw] py-27.5">
+      <div className="font-mono text-[0.8rem] tracking-[0.08em] text-nomai mb-2.5">
+        {"// THE SKILL GALAXY"}
       </div>
-      <h2 className="font-display text-[clamp(1.9rem,4vw,2.7rem)] font-semibold mb-11">
-        Skills
-      </h2>
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
+        <div>
+          <h2 className="font-display text-[clamp(1.9rem,4vw,2.7rem)] font-semibold">
+            Skills
+          </h2>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-dim">
+            A growing constellation of things I build with. Choose a planet to
+            explore how I learned it.
+          </p>
+        </div>
+        <p className="font-mono text-xs text-dim">
+          <span className="text-cream">{nodes.length}</span> planets mapped
+        </p>
+      </div>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,620px)_minmax(260px,1fr)]">
-        <div className="relative">
-          <svg
-            viewBox="0 0 620 320"
-            className="w-full h-auto overflow-visible"
-            aria-label="Interactive skills map"
+      {selectedSkill ? (
+        <div ref={detailViewRef} className="max-w-3xl scroll-mt-24">
+          <button
+            type="button"
+            onClick={() => setSelectedId(null)}
+            className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-mono text-xs text-dim transition-colors hover:border-nomai/50 hover:text-cream motion-reduce:transition-none"
           >
-            <g stroke="rgba(111,231,210,0.25)" strokeWidth="1">
-              {links.map(([from, to]) => {
-                const a = nodeMap[from];
-                const b = nodeMap[to];
+            <span aria-hidden="true">←</span>
+            Back to planets
+          </button>
+
+          <div className="mb-8 mt-8 flex items-center gap-4">
+            <span
+              aria-hidden="true"
+              className="h-14 w-14 shrink-0 rounded-full"
+              style={{
+                background: planetStyles[selectedSkill.category].surface,
+                boxShadow: `0 0 24px ${planetStyles[selectedSkill.category].glow}`,
+              }}
+            />
+            <div>
+              <h3 className="font-display text-2xl font-semibold text-cream">
+                {selectedSkill.label}
+              </h3>
+              <p
+                className="mt-1 font-mono text-xs"
+                style={{ color: planetStyles[selectedSkill.category].accent }}
+              >
+                {selectedSkill.category}
+              </p>
+            </div>
+          </div>
+
+          <div className="border-t border-border pt-6" aria-live="polite">
+            <h4 className="mb-4 font-mono text-xs tracking-[0.08em] text-nomai">
+              {"// LEARNING LOG"}
+            </h4>
+            {selectedResources.length > 0 ? (
+              <ul className="space-y-3">
+                {selectedResources.map((resource) => (
+                  <li key={`${resource.title}-${resource.url}`}>
+                    <a
+                      href={resource.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex flex-col gap-1 rounded-xl border border-border bg-bg-panel/55 p-4 transition-colors hover:border-nomai/45 sm:flex-row sm:items-center sm:justify-between motion-reduce:transition-none"
+                    >
+                      <span className="text-sm text-cream group-hover:text-fire-light">
+                        {resource.title}
+                      </span>
+                      <span className="font-mono text-[0.65rem] text-nomai">
+                        {resource.kind}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="rounded-xl border border-border bg-bg-panel/40 p-4 text-sm leading-6 text-dim">
+                Courses and resources for this skill will show up here.
+              </p>
+            )}
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div
+              className="flex flex-wrap gap-2"
+              aria-label="Filter skills by category"
+            >
+              {categories.map((category) => {
+                const count =
+                  category === "All"
+                    ? nodes.length
+                    : nodes.filter((skill) => skill.category === category)
+                        .length;
+                const isActive = activeCategory === category;
+
                 return (
-                  <line
-                    key={`${from}-${to}`}
-                    x1={a.x}
-                    y1={a.y}
-                    x2={b.x}
-                    y2={b.y}
-                  />
+                  <button
+                    key={category}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setActiveCategory(category)}
+                    className={`rounded-full border px-3 py-1.5 font-mono text-[0.7rem] transition-colors motion-reduce:transition-none ${
+                      isActive
+                        ? "border-nomai/60 bg-nomai/10 text-nomai"
+                        : "border-border text-dim hover:border-nomai/40 hover:text-cream"
+                    }`}
+                  >
+                    {category}
+                    <span className="ml-1.5 opacity-65">{count}</span>
+                  </button>
                 );
               })}
-            </g>
+            </div>
 
-            {nodes.map((node) => {
-              const isSelected = node.id === selectedId;
+            <label className="relative block w-full sm:max-w-64">
+              <span className="sr-only">Search skills</span>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dim"
+              >
+                /
+              </span>
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Find a planet..."
+                className="w-full rounded-full border border-border bg-bg-panel/70 py-2 pl-8 pr-4 font-mono text-xs text-cream outline-none transition-colors placeholder:text-dim/70 focus:border-nomai/60 motion-reduce:transition-none"
+              />
+            </label>
+          </div>
 
-              return (
-                <g
-                  key={node.id}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`${node.label}${isSelected ? ", selected" : ""}`}
-                  aria-pressed={isSelected}
-                  className="cursor-pointer outline-none"
-                  onClick={() => selectNode(node.id)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      selectNode(node.id);
-                    }
-                  }}
-                >
-                  <circle
-                    cx={node.x}
-                    cy={node.y}
-                    r={node.glowR}
-                    fill="var(--color-nomai)"
-                    opacity={isSelected ? "0.55" : "0.25"}
-                    className="transition-opacity"
-                  />
-                  <circle
-                    cx={node.x}
-                    cy={node.y}
-                    r={node.r}
-                    fill={
-                      isSelected
-                        ? "var(--color-nomai)"
-                        : "var(--color-bg-panel)"
-                    }
-                    stroke="var(--color-nomai)"
-                    strokeWidth={isSelected ? "3" : "1.5"}
-                  />
-                  <text
-                    x={node.x}
-                    y={node.y + node.labelDy}
-                    textAnchor="middle"
-                    fill="var(--color-cream)"
-                    fontFamily="var(--font-mono)"
-                    fontSize="11"
-                    className="pointer-events-none"
-                  >
-                    {node.label}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-        </div>
+          {filteredSkills.length > 0 ? (
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {filteredSkills.map((skill) => {
+                const theme = planetStyles[skill.category];
 
-        <aside
-          className="min-h-48 rounded-lg border border-border bg-bg-panel/60 p-5"
-          aria-live="polite"
-        >
-          {selectedNode ? (
-            <>
-              <div className="font-mono text-[0.68rem] tracking-[0.08em] text-nomai mb-2">
-                {"// SELECTED SKILL"}
-              </div>
-              <h3 className="text-xl font-semibold mb-4">
-                {selectedNode.label}
-              </h3>
-
-              {selectedResources.length > 0 ? (
-                <ul className="space-y-3">
-                  {selectedResources.map((resource) => (
-                    <li key={`${resource.title}-${resource.url}`}>
-                      <a
-                        href={resource.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group block rounded-md border border-border p-3 transition-colors hover:border-nomai/50"
+                return (
+                  <li key={skill.id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(skill.id)}
+                      className="group relative flex min-h-44 w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-border/80 bg-bg-panel/45 p-4 text-center transition-[border-color,background-color,transform] duration-300 hover:-translate-y-1 hover:border-nomai/35 hover:bg-bg-panel/75 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 opacity-50"
+                        style={{
+                          background: `radial-gradient(ellipse at 50% 35%, ${theme.glow}, transparent 65%)`,
+                        }}
+                      />
+                      <span className="relative mb-3 flex h-20 w-28 items-center justify-center">
+                        <span className="absolute h-8 w-28 rotate-[-28deg] rounded-[50%] border border-white/25 transition-transform duration-300 group-hover:rotate-[-18deg] motion-reduce:transition-none" />
+                        <span
+                          className="relative h-14 w-14 rounded-full shadow-[inset_-8px_-8px_14px_rgba(0,0,0,0.3)] transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                          style={{
+                            background: theme.surface,
+                            boxShadow: `0 0 24px ${theme.glow}, inset -8px -8px 14px rgba(0,0,0,0.3)`,
+                          }}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="absolute left-[22%] top-[18%] h-2 w-2 rounded-full bg-white/35 blur-[1px]"
+                          />
+                        </span>
+                      </span>
+                      <span className="relative text-sm font-medium text-cream">
+                        {skill.label}
+                      </span>
+                      <span
+                        className="relative mt-1 font-mono text-[0.62rem]"
+                        style={{ color: theme.accent }}
                       >
-                        <span className="block font-mono text-[0.65rem] text-nomai mb-1">
-                          {resource.kind}
-                        </span>
-                        <span className="text-sm text-cream group-hover:text-fire-light">
-                          {resource.title}
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm leading-6 text-dim">
-                  No courses or resources have been added for this skill yet.
-                </p>
-              )}
-            </>
+                        {skill.category}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           ) : (
-            <p className="font-mono text-sm leading-6 text-dim">
-              Select a skill to view its courses and learning resources.
-            </p>
+            <div className="rounded-xl border border-border bg-bg-panel/40 px-5 py-10 text-center">
+              <p className="text-sm text-dim">No planets match that search.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setActiveCategory("All");
+                }}
+                className="mt-3 font-mono text-xs text-nomai hover:text-cream"
+              >
+                Clear filters
+              </button>
+            </div>
           )}
-        </aside>
-      </div>
+        </>
+      )}
     </section>
   );
 }
