@@ -76,10 +76,7 @@ const planetStyles = {
     surface:
       "radial-gradient(circle at 32% 26%, #f3f5ff 0%, #d4d8e8 21%, #8d93a8 56%, #41465a 100%)",
   },
-} satisfies Partial<Record<
-  SkillCategory,
-  PlanetStyle
->>;
+} satisfies Partial<Record<SkillCategory, PlanetStyle>>;
 
 export default function Skills() {
   const [query, setQuery] = useState("");
@@ -112,7 +109,7 @@ export default function Skills() {
   const hiddenSkillCount = filteredSkills.length - visibleSkills.length;
   const selectedSkill = nodes.find((skill) => skill.id === selectedId);
   const selectedTheme = selectedSkill
-    ? planetStyles[selectedSkill.category] ?? defaultPlanetStyle
+    ? (planetStyles[selectedSkill.category] ?? defaultPlanetStyle)
     : defaultPlanetStyle;
   const selectedResources = selectedSkill?.resources ?? [];
 
@@ -148,7 +145,7 @@ export default function Skills() {
           </button>
 
           <div className="mt-5 overflow-hidden rounded-2xl border border-nomai/25 bg-[#090d16]/95 shadow-[0_0_50px_rgba(0,0,0,0.28)]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-white/[0.03] px-5 py-3.5 sm:px-7">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-white/3 px-5 py-3.5 sm:px-7">
               <p className="font-mono text-[0.65rem] tracking-[0.12em] text-nomai">
                 FIELD NOTES{" "}
                 <span className="text-dim">{"// PLANET RECORD"}</span>
@@ -207,7 +204,7 @@ export default function Skills() {
               <div className="p-5 sm:p-7" aria-live="polite">
                 <div className="mb-5 flex items-end justify-between gap-3 border-b border-border pb-4">
                   <div>
-                    <p className="mb-1 font-mono text-[0.65rem] tracking-[0.1em] text-nomai">
+                    <p className="mb-1 font-mono text-[0.65rem] tracking-widest text-nomai">
                       {"// LEARNING LOG"}
                     </p>
                     <h4 className="font-display text-xl font-semibold text-cream">
@@ -308,7 +305,8 @@ export default function Skills() {
           {filteredSkills.length > 0 ? (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {visibleSkills.map((skill) => {
-                const theme = planetStyles[skill.category] ?? defaultPlanetStyle;
+                const theme =
+                  planetStyles[skill.category] ?? defaultPlanetStyle;
 
                 return (
                   <li key={skill.id}>
@@ -363,9 +361,7 @@ export default function Skills() {
                     <span className="font-display text-4xl font-semibold">
                       +{hiddenSkillCount}
                     </span>
-                    <span className="mt-2 font-mono text-xs">
-                      more planets
-                    </span>
+                    <span className="mt-2 font-mono text-xs">more planets</span>
                   </button>
                 </li>
               )}

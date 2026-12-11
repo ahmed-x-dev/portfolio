@@ -50,6 +50,23 @@ export const nodes: Skill[] = [
     id: "python",
     label: "Python",
     category: "Language",
+    resources: [
+      {
+        title: "python OctuCode",
+        url: "https://youtube.com/playlist?list=PLoP3S2S1qTfCUdNazAZY1LFALcUr0Vbs9&si=3pZ4igl-vzPtqCjl",
+        kind: "Course",
+      },
+      {
+        title: "roadmap.sh",
+        url: "https://roadmap.sh/python",
+        kind: "Documentation",
+      },
+      {
+        title: "Python Elzero web school",
+        url: "https://youtube.com/playlist?list=PLDoPjvoNmBAyE_gei5d18qkfIe-Z8mocs&si=sOFnUmFhjrCRneHk",
+        kind: "Course",
+      },
+    ],
   },
   { id: "git", label: "Git", category: "Tools" },
   { id: "react", label: "React", category: "Frontend" },
