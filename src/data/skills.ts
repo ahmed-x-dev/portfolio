@@ -79,4 +79,5 @@ export const nodes: Skill[] = [
     label: "Data Structures & Algorithms",
     category: "General",
   },
+  { id: "redis", label: "Redis", category: "Backend" },
 ];

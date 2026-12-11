@@ -137,7 +137,7 @@ export default function Skills() {
       </div>
 
       {selectedSkill ? (
-        <div ref={detailViewRef} className="max-w-3xl scroll-mt-24">
+        <div ref={detailViewRef} className="max-w-5xl scroll-mt-24">
           <button
             type="button"
             onClick={() => setSelectedId(null)}
@@ -147,57 +147,104 @@ export default function Skills() {
             Back to planets
           </button>
 
-          <div className="mb-8 mt-8 flex items-center gap-4">
-            <span
-              aria-hidden="true"
-              className="h-14 w-14 shrink-0 rounded-full"
-              style={{
-                background: selectedTheme.surface,
-                boxShadow: `0 0 24px ${selectedTheme.glow}`,
-              }}
-            />
-            <div>
-              <h3 className="font-display text-2xl font-semibold text-cream">
-                {selectedSkill.label}
-              </h3>
-              <p
-                className="mt-1 font-mono text-xs"
-                style={{ color: selectedTheme.accent }}
-              >
-                {selectedSkill.category}
+          <div className="mt-5 overflow-hidden rounded-2xl border border-nomai/25 bg-[#090d16]/95 shadow-[0_0_50px_rgba(0,0,0,0.28)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-white/[0.03] px-5 py-3.5 sm:px-7">
+              <p className="font-mono text-[0.65rem] tracking-[0.12em] text-nomai">
+                FIELD NOTES{" "}
+                <span className="text-dim">{"// PLANET RECORD"}</span>
+              </p>
+              <p className="flex items-center gap-2 font-mono text-[0.65rem] text-dim">
+                <span className="h-1.5 w-1.5 rounded-full bg-nomai shadow-[0_0_8px_var(--color-nomai)]" />
+                SIGNAL ACQUIRED
               </p>
             </div>
-          </div>
 
-          <div className="border-t border-border pt-6" aria-live="polite">
-            <h4 className="mb-4 font-mono text-xs tracking-[0.08em] text-nomai">
-              {"// LEARNING LOG"}
-            </h4>
-            {selectedResources.length > 0 ? (
-              <ul className="space-y-3">
-                {selectedResources.map((resource) => (
-                  <li key={`${resource.title}-${resource.url}`}>
-                    <a
-                      href={resource.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex flex-col gap-1 rounded-xl border border-border bg-bg-panel/55 p-4 transition-colors hover:border-nomai/45 sm:flex-row sm:items-center sm:justify-between motion-reduce:transition-none"
-                    >
-                      <span className="text-sm text-cream group-hover:text-fire-light">
-                        {resource.title}
-                      </span>
-                      <span className="font-mono text-[0.65rem] text-nomai">
-                        {resource.kind}
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="rounded-xl border border-border bg-bg-panel/40 p-4 text-sm leading-6 text-dim">
-                Courses and resources for this skill will show up here.
-              </p>
-            )}
+            <div className="grid md:grid-cols-[0.9fr_1.1fr]">
+              <div className="relative flex min-h-80 flex-col items-center justify-center overflow-hidden border-b border-border px-6 py-10 md:border-b-0 md:border-r">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0"
+                  style={{
+                    background: `radial-gradient(ellipse at 50% 45%, ${selectedTheme.glow}, transparent 68%)`,
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="relative flex h-52 w-60 items-center justify-center"
+                >
+                  <span className="absolute h-28 w-56 rotate-[-28deg] rounded-[50%] border border-white/20" />
+                  <span className="absolute h-36 w-36 rounded-full border border-white/10" />
+                  <span
+                    className="relative h-36 w-36 rounded-full shadow-[inset_-18px_-16px_28px_rgba(0,0,0,0.35)]"
+                    style={{
+                      background: selectedTheme.surface,
+                      boxShadow: `0 0 42px ${selectedTheme.glow}, inset -18px -16px 28px rgba(0,0,0,0.35)`,
+                    }}
+                  >
+                    <span className="absolute left-[22%] top-[17%] h-4 w-4 rounded-full bg-white/35 blur-[2px]" />
+                  </span>
+                  <span
+                    className="absolute right-8 top-8 h-1.5 w-1.5 rounded-full"
+                    style={{
+                      backgroundColor: selectedTheme.accent,
+                      boxShadow: `0 0 10px ${selectedTheme.accent}`,
+                    }}
+                  />
+                </div>
+                <div className="relative mt-3 text-center">
+                  <h3 className="font-display text-2xl font-semibold text-cream">
+                    {selectedSkill.label}
+                  </h3>
+                  <p
+                    className="mt-1 font-mono text-xs tracking-[0.08em]"
+                    style={{ color: selectedTheme.accent }}
+                  >
+                    {selectedSkill.category.toUpperCase()}
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-5 sm:p-7" aria-live="polite">
+                <div className="mb-5 flex items-end justify-between gap-3 border-b border-border pb-4">
+                  <div>
+                    <p className="mb-1 font-mono text-[0.65rem] tracking-[0.1em] text-nomai">
+                      {"// LEARNING LOG"}
+                    </p>
+                    <h4 className="font-display text-xl font-semibold text-cream">
+                      Resources
+                    </h4>
+                  </div>
+                  <span className="font-mono text-xs text-dim">
+                    {String(selectedResources.length).padStart(2, "0")} ENTRIES
+                  </span>
+                </div>
+                {selectedResources.length > 0 ? (
+                  <ul className="space-y-3">
+                    {selectedResources.map((resource) => (
+                      <li key={`${resource.title}-${resource.url}`}>
+                        <a
+                          href={resource.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group flex flex-col gap-1 rounded-xl border border-border bg-bg-panel/55 p-4 transition-colors hover:border-nomai/45 sm:flex-row sm:items-center sm:justify-between motion-reduce:transition-none"
+                        >
+                          <span className="text-sm text-cream group-hover:text-fire-light">
+                            {resource.title}
+                          </span>
+                          <span className="font-mono text-[0.65rem] text-nomai">
+                            {resource.kind}
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="rounded-xl border border-border bg-bg-panel/40 p-4 text-sm leading-6 text-dim">
+                    No learning resources mapped to this planet yet.
+                  </p>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       ) : (
