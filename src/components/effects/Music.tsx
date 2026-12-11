@@ -16,6 +16,8 @@ export default function Music() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const journeyRef = useRef<ScrollJourney | null>(null);
   const frameRef = useRef<number | null>(null);
+  const audioFadeFrameRef = useRef<number | null>(null);
+  const audioFadeStartVolumeRef = useRef<number | null>(null);
   const stateRef = useRef<TourState>("idle");
   const originalScrollBehaviorRef = useRef("");
   const progressBarRef = useRef<HTMLSpanElement>(null);
@@ -39,14 +41,50 @@ export default function Music() {
     if (progressTextRef.current) progressTextRef.current.textContent = "0%";
   };
 
-  const finishJourney = useCallback(() => {
+  const finishJourney = useCallback((fadeAudio = false) => {
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
     frameRef.current = null;
     journeyRef.current = null;
     document.documentElement.style.scrollBehavior =
       originalScrollBehaviorRef.current;
-    audioRef.current?.pause();
-    if (audioRef.current) audioRef.current.currentTime = 0;
+
+    if (audioFadeFrameRef.current !== null) {
+      cancelAnimationFrame(audioFadeFrameRef.current);
+      audioFadeFrameRef.current = null;
+    }
+
+    const audio = audioRef.current;
+    if (fadeAudio && audio && !audio.paused) {
+      const startVolume = audio.volume;
+      const fadeStartedAt = performance.now();
+      audioFadeStartVolumeRef.current = startVolume;
+
+      const fadeOut = (time: number) => {
+        const progress = Math.min((time - fadeStartedAt) / 2_000, 1);
+        audio.volume = startVolume * (1 - progress);
+
+        if (progress >= 1) {
+          audio.pause();
+          audio.currentTime = 0;
+          audio.volume = startVolume;
+          audioFadeStartVolumeRef.current = null;
+          audioFadeFrameRef.current = null;
+          return;
+        }
+
+        audioFadeFrameRef.current = requestAnimationFrame(fadeOut);
+      };
+
+      audioFadeFrameRef.current = requestAnimationFrame(fadeOut);
+    } else if (audio) {
+      audio.pause();
+      audio.currentTime = 0;
+      if (audioFadeStartVolumeRef.current !== null) {
+        audio.volume = audioFadeStartVolumeRef.current;
+        audioFadeStartVolumeRef.current = null;
+      }
+    }
+
     stateRef.current = "idle";
     setTourState("idle");
     resetProgress();
@@ -60,8 +98,10 @@ export default function Music() {
 
       const elapsed = journey.elapsed + time - journey.startedAt;
       const progress = Math.min(elapsed / journey.duration, 1);
-      scrollElement.scrollTop =
-        journey.start + (journey.end - journey.start) * progress;
+      window.scrollTo(
+        0,
+        journey.start + (journey.end - journey.start) * progress,
+      );
 
       const percent = Math.floor(progress * 100);
       if (progressBarRef.current) {
@@ -79,7 +119,7 @@ export default function Music() {
       }
 
       if (progress >= 1) {
-        finishJourney();
+        finishJourney(true);
         return;
       }
 
@@ -91,9 +131,18 @@ export default function Music() {
   useEffect(
     () => () => {
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+      if (audioFadeFrameRef.current !== null) {
+        cancelAnimationFrame(audioFadeFrameRef.current);
+      }
       document.documentElement.style.scrollBehavior =
         originalScrollBehaviorRef.current;
       audioRef.current?.pause();
+      if (
+        audioRef.current &&
+        audioFadeStartVolumeRef.current !== null
+      ) {
+        audioRef.current.volume = audioFadeStartVolumeRef.current;
+      }
     },
     [],
   );
@@ -144,7 +193,7 @@ export default function Music() {
       return;
     }
 
-    const start = scrollElement.scrollTop;
+    const start = 0;
     const end = scrollElement.scrollHeight - window.innerHeight;
     const distance = end - start;
     if (distance <= 0) {
@@ -155,7 +204,17 @@ export default function Music() {
     setPlaybackError("");
     originalScrollBehaviorRef.current = scrollElement.style.scrollBehavior;
     scrollElement.style.scrollBehavior = "auto";
+    window.scrollTo(0, start);
     resetProgress();
+    if (audioFadeFrameRef.current !== null) {
+      cancelAnimationFrame(audioFadeFrameRef.current);
+      audioFadeFrameRef.current = null;
+      if (audioFadeStartVolumeRef.current !== null) {
+        audio.volume = audioFadeStartVolumeRef.current;
+        audioFadeStartVolumeRef.current = null;
+        audio.currentTime = 0;
+      }
+    }
     try {
       void audio.play().catch(reportPlaybackError);
     } catch (error) {
@@ -276,7 +335,7 @@ export default function Music() {
             </button>
             <button
               type="button"
-              onClick={finishJourney}
+              onClick={() => finishJourney()}
               aria-label="End journey"
               className="rounded-full px-1.5 py-1 font-mono text-xs text-dim transition-colors hover:bg-fire/10 hover:text-cream focus-visible:outline-1 focus-visible:outline-nomai focus-visible:outline-offset-1"
             >
