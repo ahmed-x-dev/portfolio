@@ -137,10 +137,7 @@ export default function Music() {
       document.documentElement.style.scrollBehavior =
         originalScrollBehaviorRef.current;
       audioRef.current?.pause();
-      if (
-        audioRef.current &&
-        audioFadeStartVolumeRef.current !== null
-      ) {
+      if (audioRef.current && audioFadeStartVolumeRef.current !== null) {
         audioRef.current.volume = audioFadeStartVolumeRef.current;
       }
     },
@@ -152,10 +149,7 @@ export default function Music() {
 
     const interruptJourney = (event: Event) => {
       const target = event.target;
-      if (
-        target instanceof Element &&
-        target.closest("[data-journey-board]")
-      ) {
+      if (target instanceof Element && target.closest("[data-journey-board]")) {
         return;
       }
 
@@ -182,7 +176,9 @@ export default function Music() {
 
   const reportPlaybackError = (error: unknown) => {
     console.error("Failed to play background music:", error);
-    setPlaybackError("Music could not start. The journey will continue silently.");
+    setPlaybackError(
+      "Music could not start. The journey will continue silently.",
+    );
   };
 
   const startJourney = () => {
@@ -293,15 +289,15 @@ export default function Music() {
       ) : (
         <>
           <span className="sr-only" aria-live="polite">
-            {tourState === "paused"
-              ? "Journey paused"
-              : "Journey in progress"}
+            {tourState === "paused" ? "Journey paused" : "Journey in progress"}
           </span>
           <div className="flex items-center gap-1.5 rounded-full border border-nomai/35 bg-bg-panel/90 px-2.5 py-1.5 shadow-[0_0_14px_rgba(111,231,210,0.08)] sm:gap-2 sm:px-3">
             <span
               aria-hidden="true"
               className={`h-1.5 w-1.5 rounded-full bg-fire-light shadow-[0_0_8px_var(--color-fire-light)] ${
-                tourState === "playing" ? "animate-[signalPulse_1.6s_ease-in-out_infinite]" : ""
+                tourState === "playing"
+                  ? "animate-[signalPulse_1.6s_ease-in-out_infinite]"
+                  : ""
               }`}
             />
             <div
@@ -328,7 +324,9 @@ export default function Music() {
             <button
               type="button"
               onClick={tourState === "paused" ? resumeJourney : pauseJourney}
-              aria-label={tourState === "paused" ? "Resume journey" : "Pause journey"}
+              aria-label={
+                tourState === "paused" ? "Resume journey" : "Pause journey"
+              }
               className="rounded-full px-1.5 py-1 font-mono text-xs text-nomai transition-colors hover:bg-nomai/10 hover:text-cream focus-visible:outline-1 focus-visible:outline-nomai focus-visible:outline-offset-1"
             >
               {tourState === "paused" ? "▶" : "Ⅱ"}
@@ -348,7 +346,7 @@ export default function Music() {
       {playbackError && (
         <span
           role="alert"
-          className="absolute right-0 top-full z-[60] mt-2 w-64 rounded-lg border border-ember/40 bg-bg-panel p-3 text-xs leading-5 text-fire-light shadow-lg"
+          className="absolute right-0 top-full z-60 mt-2 w-64 rounded-lg border border-ember/40 bg-bg-panel p-3 text-xs leading-5 text-fire-light shadow-lg"
         >
           {playbackError}
         </span>

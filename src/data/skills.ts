@@ -4,7 +4,16 @@ export type LearningResource = {
   kind: "Course" | "Documentation" | "Article";
 };
 
-export type SkillCategory = "Frontend" | "Backend" | "Tools";
+export type SkillCategory =
+  | "Frontend"
+  | "Backend"
+  | "Tools"
+  | "Language"
+  | "Embedded Systems"
+  | "Mobile App"
+  | "Scraping & Automation"
+  | "Desktop"
+  | "Cybersecurity";
 
 export type Skill = {
   id: string;
@@ -17,12 +26,12 @@ export const nodes: Skill[] = [
   {
     id: "typescript",
     label: "TypeScript",
-    category: "Frontend",
+    category: "Language",
   },
   {
     id: "python",
     label: "Python",
-    category: "Backend",
+    category: "Language",
   },
   { id: "git", label: "Git", category: "Tools" },
   { id: "react", label: "React", category: "Frontend" },

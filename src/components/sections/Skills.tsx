@@ -1,9 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { nodes } from "@/data/skills";
+import { nodes, type SkillCategory } from "@/data/skills";
 
 const categories = ["All", ...new Set(nodes.map((skill) => skill.category))];
+
+type PlanetStyle = { accent: string; glow: string; surface: string };
+
+const defaultPlanetStyle: PlanetStyle = {
+  accent: "#c5a0ff",
+  glow: "rgba(151, 105, 226, 0.3)",
+  surface:
+    "radial-gradient(circle at 32% 26%, #f1dcff 0%, #bf91f1 21%, #7951b4 56%, #34234f 100%)",
+};
 
 const planetStyles = {
   Frontend: {
@@ -24,7 +33,46 @@ const planetStyles = {
     surface:
       "radial-gradient(circle at 32% 26%, #fff0c8 0%, #ffc15e 21%, #d76d38 56%, #522f3c 100%)",
   },
-};
+  Language: {
+    accent: "#ff9fcf",
+    glow: "rgba(255, 112, 183, 0.3)",
+    surface:
+      "radial-gradient(circle at 32% 26%, #ffe1f1 0%, #ff9fcf 21%, #c64b91 56%, #512b4c 100%)",
+  },
+  "Embedded Systems": {
+    accent: "#8ce6a0",
+    glow: "rgba(82, 205, 112, 0.3)",
+    surface:
+      "radial-gradient(circle at 32% 26%, #e2ffe6 0%, #8ce6a0 21%, #3c9b68 56%, #1d493f 100%)",
+  },
+  "Mobile App": {
+    accent: "#83caff",
+    glow: "rgba(83, 169, 242, 0.3)",
+    surface:
+      "radial-gradient(circle at 32% 26%, #e0f5ff 0%, #83caff 21%, #397fc0 56%, #20385c 100%)",
+  },
+  "Scraping & Automation": {
+    accent: "#e5d879",
+    glow: "rgba(196, 174, 76, 0.3)",
+    surface:
+      "radial-gradient(circle at 32% 26%, #fff8d5 0%, #e5d879 21%, #a48a3d 56%, #49402a 100%)",
+  },
+  Desktop: {
+    accent: "#b1a6ff",
+    glow: "rgba(129, 111, 231, 0.3)",
+    surface:
+      "radial-gradient(circle at 32% 26%, #e9e4ff 0%, #b1a6ff 21%, #6f62bd 56%, #332c5b 100%)",
+  },
+  Cybersecurity: {
+    accent: "#ff858d",
+    glow: "rgba(231, 84, 105, 0.3)",
+    surface:
+      "radial-gradient(circle at 32% 26%, #ffe3e5 0%, #ff858d 21%, #c4495c 56%, #552b3b 100%)",
+  },
+} satisfies Partial<Record<
+  SkillCategory,
+  PlanetStyle
+>>;
 
 export default function Skills() {
   const [query, setQuery] = useState("");
@@ -51,6 +99,9 @@ export default function Skills() {
     return matchesCategory && matchesQuery;
   });
   const selectedSkill = nodes.find((skill) => skill.id === selectedId);
+  const selectedTheme = selectedSkill
+    ? planetStyles[selectedSkill.category] ?? defaultPlanetStyle
+    : defaultPlanetStyle;
   const selectedResources = selectedSkill?.resources ?? [];
 
   return (
@@ -89,8 +140,8 @@ export default function Skills() {
               aria-hidden="true"
               className="h-14 w-14 shrink-0 rounded-full"
               style={{
-                background: planetStyles[selectedSkill.category].surface,
-                boxShadow: `0 0 24px ${planetStyles[selectedSkill.category].glow}`,
+                background: selectedTheme.surface,
+                boxShadow: `0 0 24px ${selectedTheme.glow}`,
               }}
             />
             <div>
@@ -99,7 +150,7 @@ export default function Skills() {
               </h3>
               <p
                 className="mt-1 font-mono text-xs"
-                style={{ color: planetStyles[selectedSkill.category].accent }}
+                style={{ color: selectedTheme.accent }}
               >
                 {selectedSkill.category}
               </p>
@@ -192,7 +243,7 @@ export default function Skills() {
           {filteredSkills.length > 0 ? (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {filteredSkills.map((skill) => {
-                const theme = planetStyles[skill.category];
+                const theme = planetStyles[skill.category] ?? defaultPlanetStyle;
 
                 return (
                   <li key={skill.id}>
