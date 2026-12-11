@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { nodes, type SkillCategory } from "@/data/skills";
 
 const categories = ["All", ...new Set(nodes.map((skill) => skill.category))];
+const INITIAL_SKILL_LIMIT = 10;
 
 type PlanetStyle = { accent: string; glow: string; surface: string };
 
@@ -69,6 +70,12 @@ const planetStyles = {
     surface:
       "radial-gradient(circle at 32% 26%, #ffe3e5 0%, #ff858d 21%, #c4495c 56%, #552b3b 100%)",
   },
+  General: {
+    accent: "#d4d8e8",
+    glow: "rgba(190, 198, 220, 0.3)",
+    surface:
+      "radial-gradient(circle at 32% 26%, #f3f5ff 0%, #d4d8e8 21%, #8d93a8 56%, #41465a 100%)",
+  },
 } satisfies Partial<Record<
   SkillCategory,
   PlanetStyle
@@ -78,6 +85,7 @@ export default function Skills() {
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [showAllSkills, setShowAllSkills] = useState(false);
   const detailViewRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -98,6 +106,10 @@ export default function Skills() {
 
     return matchesCategory && matchesQuery;
   });
+  const visibleSkills = showAllSkills
+    ? filteredSkills
+    : filteredSkills.slice(0, INITIAL_SKILL_LIMIT);
+  const hiddenSkillCount = filteredSkills.length - visibleSkills.length;
   const selectedSkill = nodes.find((skill) => skill.id === selectedId);
   const selectedTheme = selectedSkill
     ? planetStyles[selectedSkill.category] ?? defaultPlanetStyle
@@ -208,7 +220,10 @@ export default function Skills() {
                     key={category}
                     type="button"
                     aria-pressed={isActive}
-                    onClick={() => setActiveCategory(category)}
+                    onClick={() => {
+                      setActiveCategory(category);
+                      setShowAllSkills(false);
+                    }}
                     className={`rounded-full border px-3 py-1.5 font-mono text-[0.7rem] transition-colors motion-reduce:transition-none ${
                       isActive
                         ? "border-nomai/60 bg-nomai/10 text-nomai"
@@ -233,7 +248,10 @@ export default function Skills() {
               <input
                 type="search"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setShowAllSkills(false);
+                }}
                 placeholder="Find a planet..."
                 className="w-full rounded-full border border-border bg-bg-panel/70 py-2 pl-8 pr-4 font-mono text-xs text-cream outline-none transition-colors placeholder:text-dim/70 focus:border-nomai/60 motion-reduce:transition-none"
               />
@@ -242,7 +260,7 @@ export default function Skills() {
 
           {filteredSkills.length > 0 ? (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {filteredSkills.map((skill) => {
+              {visibleSkills.map((skill) => {
                 const theme = planetStyles[skill.category] ?? defaultPlanetStyle;
 
                 return (
@@ -287,6 +305,23 @@ export default function Skills() {
                   </li>
                 );
               })}
+              {hiddenSkillCount > 0 && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setShowAllSkills(true)}
+                    aria-label={`Show ${hiddenSkillCount} more planets`}
+                    className="flex min-h-44 w-full flex-col items-center justify-center rounded-xl border border-dashed border-nomai/40 bg-nomai/5 p-4 text-center text-nomai transition-colors hover:border-nomai/70 hover:bg-nomai/10 motion-reduce:transition-none"
+                  >
+                    <span className="font-display text-4xl font-semibold">
+                      +{hiddenSkillCount}
+                    </span>
+                    <span className="mt-2 font-mono text-xs">
+                      more planets
+                    </span>
+                  </button>
+                </li>
+              )}
             </ul>
           ) : (
             <div className="rounded-xl border border-border bg-bg-panel/40 px-5 py-10 text-center">
@@ -296,6 +331,7 @@ export default function Skills() {
                 onClick={() => {
                   setQuery("");
                   setActiveCategory("All");
+                  setShowAllSkills(false);
                 }}
                 className="mt-3 font-mono text-xs text-nomai hover:text-cream"
               >

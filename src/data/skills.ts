@@ -13,7 +13,8 @@ export type SkillCategory =
   | "Mobile App"
   | "Scraping & Automation"
   | "Desktop"
-  | "Cybersecurity";
+  | "Cybersecurity"
+  | "General";
 
 export type Skill = {
   id: string;
@@ -24,9 +25,26 @@ export type Skill = {
 
 export const nodes: Skill[] = [
   {
-    id: "typescript",
-    label: "TypeScript",
+    id: "javascript",
+    label: "JavaScript",
     category: "Language",
+    resources: [
+      {
+        title: "javascript elzero part 1",
+        url: "https://www.youtube.com/watch?v=gIGGhFlGgLI",
+        kind: "Course",
+      },
+      {
+        title: "javascript elzero part 2",
+        url: "https://youtu.be/FKrfis1W1tk?si=A_-rdU_tu-IG2b16",
+        kind: "Course",
+      },
+      {
+        title: "RoadMap.sh",
+        url: "https://roadmap.sh/javascript",
+        kind: "Documentation",
+      },
+    ],
   },
   {
     id: "python",
@@ -52,4 +70,13 @@ export const nodes: Skill[] = [
     category: "Backend",
   },
   { id: "docker", label: "Docker", category: "Tools" },
+  { id: "html", label: "HTML", category: "Frontend" },
+  { id: "css", label: "CSS", category: "Frontend" },
+  { id: "typescript", label: "TypeScript", category: "Language" },
+  { id: "zod", label: "Zod", category: "Frontend" },
+  {
+    id: "data structures & algorithms",
+    label: "Data Structures & Algorithms",
+    category: "General",
+  },
 ];
