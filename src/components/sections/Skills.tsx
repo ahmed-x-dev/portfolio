@@ -1,82 +1,117 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { nodes, type SkillCategory } from "@/data/skills";
+import Image from "next/image";
+import { nodes, type Skill, type SkillCategory } from "@/data/skills";
 
 const categories = ["All", ...new Set(nodes.map((skill) => skill.category))];
 const INITIAL_SKILL_LIMIT = 10;
 
-type PlanetStyle = { accent: string; glow: string; surface: string };
+type SkillTheme = { accent: string; glow: string };
 
-const defaultPlanetStyle: PlanetStyle = {
+const defaultSkillTheme: SkillTheme = {
   accent: "#c5a0ff",
   glow: "rgba(151, 105, 226, 0.3)",
-  surface:
-    "radial-gradient(circle at 32% 26%, #f1dcff 0%, #bf91f1 21%, #7951b4 56%, #34234f 100%)",
 };
 
-const planetStyles = {
+const skillThemes = {
   Frontend: {
     accent: "#c5a0ff",
     glow: "rgba(151, 105, 226, 0.3)",
-    surface:
-      "radial-gradient(circle at 32% 26%, #f1dcff 0%, #bf91f1 21%, #7951b4 56%, #34234f 100%)",
   },
   Backend: {
     accent: "#6fe7d2",
     glow: "rgba(59, 190, 166, 0.3)",
-    surface:
-      "radial-gradient(circle at 32% 26%, #dbfff8 0%, #7ee8d5 21%, #278d84 56%, #143840 100%)",
   },
   Tools: {
     accent: "#ffc15e",
     glow: "rgba(255, 151, 74, 0.3)",
-    surface:
-      "radial-gradient(circle at 32% 26%, #fff0c8 0%, #ffc15e 21%, #d76d38 56%, #522f3c 100%)",
   },
   Language: {
     accent: "#ff9fcf",
     glow: "rgba(255, 112, 183, 0.3)",
-    surface:
-      "radial-gradient(circle at 32% 26%, #ffe1f1 0%, #ff9fcf 21%, #c64b91 56%, #512b4c 100%)",
   },
   "Embedded Systems": {
     accent: "#8ce6a0",
     glow: "rgba(82, 205, 112, 0.3)",
-    surface:
-      "radial-gradient(circle at 32% 26%, #e2ffe6 0%, #8ce6a0 21%, #3c9b68 56%, #1d493f 100%)",
   },
   "Mobile App": {
     accent: "#83caff",
     glow: "rgba(83, 169, 242, 0.3)",
-    surface:
-      "radial-gradient(circle at 32% 26%, #e0f5ff 0%, #83caff 21%, #397fc0 56%, #20385c 100%)",
   },
   "Scraping & Automation": {
     accent: "#e5d879",
     glow: "rgba(196, 174, 76, 0.3)",
-    surface:
-      "radial-gradient(circle at 32% 26%, #fff8d5 0%, #e5d879 21%, #a48a3d 56%, #49402a 100%)",
   },
   Desktop: {
     accent: "#b1a6ff",
     glow: "rgba(129, 111, 231, 0.3)",
-    surface:
-      "radial-gradient(circle at 32% 26%, #e9e4ff 0%, #b1a6ff 21%, #6f62bd 56%, #332c5b 100%)",
   },
   Cybersecurity: {
     accent: "#ff858d",
     glow: "rgba(231, 84, 105, 0.3)",
-    surface:
-      "radial-gradient(circle at 32% 26%, #ffe3e5 0%, #ff858d 21%, #c4495c 56%, #552b3b 100%)",
   },
   General: {
     accent: "#d4d8e8",
     glow: "rgba(190, 198, 220, 0.3)",
-    surface:
-      "radial-gradient(circle at 32% 26%, #f3f5ff 0%, #d4d8e8 21%, #8d93a8 56%, #41465a 100%)",
   },
-} satisfies Partial<Record<SkillCategory, PlanetStyle>>;
+} satisfies Partial<Record<SkillCategory, SkillTheme>>;
+
+const skillIconSlugs: Record<string, string> = {
+  javascript: "javascript",
+  python: "python",
+  git: "git",
+  react: "react",
+  nextjs: "nextdotjs",
+  tailwind: "tailwindcss",
+  fastapi: "fastapi",
+  postgresql: "postgresql",
+  docker: "docker",
+  html: "html5",
+  css: "css",
+  typescript: "typescript",
+  zod: "zod",
+  "data structures & algorithms": "thealgorithms",
+  redis: "redis",
+  "ux design": "figma",
+  expressjs: "express",
+  nodejs: "nodedotjs",
+  nestjs: "nestjs",
+};
+
+function SkillIcon({
+  skill,
+  className,
+}: {
+  skill: Skill;
+  className: string;
+}) {
+  const [hasError, setHasError] = useState(false);
+  const iconSlug = skillIconSlugs[skill.id];
+
+  if (!iconSlug || hasError) {
+    return (
+      <span
+        aria-hidden="true"
+        className={`flex items-center justify-center font-mono font-bold text-nomai ${className}`}
+      >
+        {skill.label.slice(0, 2).toUpperCase()}
+      </span>
+    );
+  }
+
+  return (
+    <Image
+      src={`https://cdn.simpleicons.org/${iconSlug}`}
+      alt=""
+      width={128}
+      height={128}
+      unoptimized
+      onError={() => setHasError(true)}
+      className={`object-contain ${className}`}
+    />
+  );
+}
 
 export default function Skills() {
   const [query, setQuery] = useState("");
@@ -109,8 +144,8 @@ export default function Skills() {
   const hiddenSkillCount = filteredSkills.length - visibleSkills.length;
   const selectedSkill = nodes.find((skill) => skill.id === selectedId);
   const selectedTheme = selectedSkill
-    ? (planetStyles[selectedSkill.category] ?? defaultPlanetStyle)
-    : defaultPlanetStyle;
+    ? (skillThemes[selectedSkill.category] ?? defaultSkillTheme)
+    : defaultSkillTheme;
   const selectedResources = selectedSkill?.resources ?? [];
 
   return (
@@ -124,12 +159,12 @@ export default function Skills() {
             Skills
           </h2>
           <p className="mt-2 max-w-xl text-sm leading-6 text-dim">
-            A growing constellation of things I build with. Choose a planet to
+            A growing collection of things I build with. Choose a skill to
             explore how I learned it.
           </p>
         </div>
         <p className="font-mono text-xs text-dim">
-          <span className="text-cream">{nodes.length}</span> planets mapped
+          <span className="text-cream">{nodes.length}</span> skills mapped
         </p>
       </div>
 
@@ -141,14 +176,14 @@ export default function Skills() {
             className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-mono text-xs text-dim transition-colors hover:border-nomai/50 hover:text-cream motion-reduce:transition-none"
           >
             <span aria-hidden="true">←</span>
-            Back to planets
+            Back to skills
           </button>
 
           <div className="mt-5 overflow-hidden rounded-2xl border border-nomai/25 bg-[#090d16]/95 shadow-[0_0_50px_rgba(0,0,0,0.28)]">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-white/3 px-5 py-3.5 sm:px-7">
               <p className="font-mono text-[0.65rem] tracking-[0.12em] text-nomai">
                 FIELD NOTES{" "}
-                <span className="text-dim">{"// PLANET RECORD"}</span>
+                <span className="text-dim">{"// SKILL RECORD"}</span>
               </p>
               <p className="flex items-center gap-2 font-mono text-[0.65rem] text-dim">
                 <span className="h-1.5 w-1.5 rounded-full bg-nomai shadow-[0_0_8px_var(--color-nomai)]" />
@@ -169,24 +204,18 @@ export default function Skills() {
                   aria-hidden="true"
                   className="relative flex h-52 w-60 items-center justify-center"
                 >
-                  <span className="absolute h-28 w-56 rotate-[-28deg] rounded-[50%] border border-white/20" />
-                  <span className="absolute h-36 w-36 rounded-full border border-white/10" />
                   <span
-                    className="relative h-36 w-36 rounded-full shadow-[inset_-18px_-16px_28px_rgba(0,0,0,0.35)]"
+                    className="absolute h-36 w-36 rounded-full blur-2xl"
                     style={{
-                      background: selectedTheme.surface,
-                      boxShadow: `0 0 42px ${selectedTheme.glow}, inset -18px -16px 28px rgba(0,0,0,0.35)`,
-                    }}
-                  >
-                    <span className="absolute left-[22%] top-[17%] h-4 w-4 rounded-full bg-white/35 blur-[2px]" />
-                  </span>
-                  <span
-                    className="absolute right-8 top-8 h-1.5 w-1.5 rounded-full"
-                    style={{
-                      backgroundColor: selectedTheme.accent,
-                      boxShadow: `0 0 10px ${selectedTheme.accent}`,
+                      backgroundColor: selectedTheme.glow,
                     }}
                   />
+                  {selectedSkill && (
+                    <SkillIcon
+                      skill={selectedSkill}
+                      className="relative h-24 w-24 drop-shadow-[0_0_24px_rgba(255,255,255,0.16)]"
+                    />
+                  )}
                 </div>
                 <div className="relative mt-3 text-center">
                   <h3 className="font-display text-2xl font-semibold text-cream">
@@ -237,7 +266,7 @@ export default function Skills() {
                   </ul>
                 ) : (
                   <p className="rounded-xl border border-border bg-bg-panel/40 p-4 text-sm leading-6 text-dim">
-                    No learning resources mapped to this planet yet.
+                    No learning resources mapped to this skill yet.
                   </p>
                 )}
               </div>
@@ -296,7 +325,7 @@ export default function Skills() {
                   setQuery(event.target.value);
                   setShowAllSkills(false);
                 }}
-                placeholder="Find a planet..."
+                placeholder="Find a skill..."
                 className="w-full rounded-full border border-border bg-bg-panel/70 py-2 pl-8 pr-4 font-mono text-xs text-cream outline-none transition-colors placeholder:text-dim/70 focus:border-nomai/60 motion-reduce:transition-none"
               />
             </label>
@@ -305,8 +334,7 @@ export default function Skills() {
           {filteredSkills.length > 0 ? (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {visibleSkills.map((skill) => {
-                const theme =
-                  planetStyles[skill.category] ?? defaultPlanetStyle;
+                const theme = skillThemes[skill.category] ?? defaultSkillTheme;
 
                 return (
                   <li key={skill.id}>
@@ -322,20 +350,8 @@ export default function Skills() {
                           background: `radial-gradient(ellipse at 50% 35%, ${theme.glow}, transparent 65%)`,
                         }}
                       />
-                      <span className="relative mb-3 flex h-20 w-28 items-center justify-center">
-                        <span className="absolute h-8 w-28 rotate-[-28deg] rounded-[50%] border border-white/25 transition-transform duration-300 group-hover:rotate-[-18deg] motion-reduce:transition-none" />
-                        <span
-                          className="relative h-14 w-14 rounded-full shadow-[inset_-8px_-8px_14px_rgba(0,0,0,0.3)] transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                          style={{
-                            background: theme.surface,
-                            boxShadow: `0 0 24px ${theme.glow}, inset -8px -8px 14px rgba(0,0,0,0.3)`,
-                          }}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="absolute left-[22%] top-[18%] h-2 w-2 rounded-full bg-white/35 blur-[1px]"
-                          />
-                        </span>
+                      <span className="relative mb-3 flex h-20 w-28 items-center justify-center transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100">
+                        <SkillIcon skill={skill} className="h-12 w-12" />
                       </span>
                       <span className="relative text-sm font-medium text-cream">
                         {skill.label}
@@ -355,20 +371,20 @@ export default function Skills() {
                   <button
                     type="button"
                     onClick={() => setShowAllSkills(true)}
-                    aria-label={`Show ${hiddenSkillCount} more planets`}
+                    aria-label={`Show ${hiddenSkillCount} more skills`}
                     className="flex min-h-44 w-full flex-col items-center justify-center rounded-xl border border-dashed border-nomai/40 bg-nomai/5 p-4 text-center text-nomai transition-colors hover:border-nomai/70 hover:bg-nomai/10 motion-reduce:transition-none"
                   >
                     <span className="font-display text-4xl font-semibold">
                       +{hiddenSkillCount}
                     </span>
-                    <span className="mt-2 font-mono text-xs">more planets</span>
+                    <span className="mt-2 font-mono text-xs">more skills</span>
                   </button>
                 </li>
               )}
             </ul>
           ) : (
             <div className="rounded-xl border border-border bg-bg-panel/40 px-5 py-10 text-center">
-              <p className="text-sm text-dim">No planets match that search.</p>
+              <p className="text-sm text-dim">No skills match that search.</p>
               <button
                 type="button"
                 onClick={() => {

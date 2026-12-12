@@ -97,4 +97,8 @@ export const nodes: Skill[] = [
     category: "General",
   },
   { id: "redis", label: "Redis", category: "Backend" },
+  { id: "ux design", label: "UX design", category: "Frontend" },
+  { id: "expressjs", label: "ExpressJS", category: "Backend" },
+  { id: "nodejs", label: "NodeJS", category: "Backend" },
+  { id: "nestjs", label: "NestJS", category: "Backend" },
 ];
